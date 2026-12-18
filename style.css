@@ -155,3 +155,5 @@ tr.me td{background:color-mix(in srgb,var(--brand) 12%,transparent)}
 .geo-lbl{font-size:11px;font-weight:700;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap;pointer-events:none}
 .geo-pin{width:26px;height:26px;border-radius:13px;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .geo-on .leaflet-bottom.leaflet-right{bottom:calc(var(--tabs) + 12px)}
+.geobtn{background:#0b5fa5!important;color:#fff!important;border-color:#0b5fa5!important}
+.maphint{bottom:calc(var(--tabs) + env(safe-area-inset-bottom) + 64px)!important}
