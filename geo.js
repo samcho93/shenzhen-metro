@@ -4,8 +4,9 @@
 const Z = () => window.__sz;
 const KEY = 'szm:geo2';
 const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
-const QUERY = '[out:json][timeout:60];(node["railway"="station"]["station"="subway"](22.35,113.70,22.90,114.70);node["railway"="station"]["subway"="yes"](22.35,113.70,22.90,114.70);node["railway"="stop"]["subway"="yes"](22.35,113.70,22.90,114.70););out body;';
-const norm = s => (s || '').replace(/地铁站$|站$/g, '').replace(/[\s·]/g, '');
+const BB = '(22.35,113.70,22.90,114.70)';
+const QUERY = '[out:json][timeout:90];(nwr["station"="subway"]' + BB + ';nwr["railway"="station"]["subway"="yes"]' + BB + ';nwr["public_transport"="station"]["subway"="yes"]' + BB + ';nwr["railway"="station"]["network"~"深圳|Shenzhen"]' + BB + ';nwr["railway"="station"]["operator"~"深圳地铁|Shenzhen Metro"]' + BB + ';);out center tags;';
+const norm = s => (s || '').replace(/[（(].*?[）)]/g, '').replace(/地铁站$|地铁$|站$/g, '').replace(/[\s·\-]/g, '');
 let map, layer, routeLayer, coords = null, wrap, msg, active = false, host;
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 function save(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} }
@@ -14,7 +15,7 @@ async function fetchOverpass() {
   let err;
   for (const u of ENDPOINTS) {
     try {
-      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 100000);
       const r = await fetch(u, { method: 'POST', body: 'data=' + encodeURIComponent(QUERY), signal: ctl.signal, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
       clearTimeout(t);
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -27,8 +28,11 @@ function match(elements) {
   const { ST } = Z();
   const by = new Map();
   for (const e of elements) {
-    const names = [e.tags?.['name:zh'], e.tags?.['name:zh-Hans'], e.tags?.name].filter(Boolean);
-    for (const n of names) { const k = norm(n); if (!by.has(k)) by.set(k, []); by.get(k).push([e.lat, e.lon]); }
+    const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon;
+    if (la == null || lo == null) continue;
+    const t = e.tags || {};
+    const names = [t['name:zh'], t['name:zh-Hans'], t['name:zh-CN'], t.name, t.official_name, t['official_name:zh']].filter(Boolean);
+    for (const n of new Set(names.flatMap(x => x.split(/[;/]/)))) { const k = norm(n); if (!k) continue; if (!by.has(k)) by.set(k, []); by.get(k).push([la, lo]); }
   }
   const out = {}; let ok = 0;
   ST.forEach((s, i) => {
@@ -43,15 +47,16 @@ function match(elements) {
     } else [lat, lon] = pts[0];
     out[i] = [+lat.toFixed(5), +lon.toFixed(5)]; ok++;
   });
-  return { v: Z().ST.length, at: Date.now(), ok, c: out };
+  return { v: Z().ST.length, at: Date.now(), ok, c: out, n: elements.length, miss: ST.filter((_, i) => !out[i]).map(x => x.n) };
 }
 async function ensureCoords() {
   const cached = load();
-  if (cached && cached.v === Z().ST.length && cached.ok > 200) return cached;
+  if (cached && cached.v === Z().ST.length && cached.ok > 200 && cached.miss) return cached;
   msg.textContent = '역 좌표를 내려받는 중… (최초 1회, 약 10~30초)';
   const g = match(await fetchOverpass());
-  if (g.ok < 100) throw new Error('좌표 일치 역이 너무 적음 (' + g.ok + ')');
-  save(g); return g;
+  if (g.ok < 10) throw new Error(`받은 역 ${g.n}개 중 일치 ${g.ok}개`);
+  if (g.ok > 200) save(g);
+  return g;
 }
 function build() {
   const { ST, LN, lbEl, openStation, stLines, badge } = Z();
@@ -84,7 +89,7 @@ function build() {
     ST.forEach((s, si) => { const c = coords.c[si]; if (!c || !b.contains(c)) return; if (z < 14 && stLines[si].length < 2) return;
       L.marker(c, { interactive: false, icon: L.divIcon({ className: 'geo-lbl', html: s.n, iconSize: null, iconAnchor: [-8, 8] }) }).addTo(lab); }); };
   map.off('moveend', map._szupd); map._szupd = upd; map.on('moveend', upd); upd();
-  msg.textContent = coords.ok < ST.length ? `좌표 ${coords.ok}/${ST.length}개 역 일치 — 나머지 역은 지도에서 생략됩니다.` : '';
+  msg.textContent = coords.ok < ST.length ? `OSM 좌표 ${coords.ok}/${ST.length}개 역 일치 (받은 ${coords.n ?? '?'}개). 못 찾은 역: ${(coords.miss || []).slice(0, 8).join(', ')}${(coords.miss || []).length > 8 ? ' …' : ''}` : '';
   drawRoute(Z().state.route);
 }
 function drawRoute(r) {
