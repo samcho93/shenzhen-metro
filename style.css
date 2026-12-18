@@ -145,3 +145,13 @@ tr.me td{background:color-mix(in srgb,var(--brand) 12%,transparent)}
   #view-map{max-width:none}
 }
 [hidden]{display:none!important}
+
+#geowrap{position:absolute;inset:0;z-index:4;background:var(--bg)}
+#geomap{position:absolute;inset:0}
+.geo-msg{position:absolute;left:10px;right:70px;top:10px;z-index:1000;font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;box-shadow:var(--shadow);display:flex;gap:8px;align-items:center}
+.geo-msg:empty{display:none}
+.geo-on .legend{z-index:6}.geo-on .mapctl,.geo-on .maphint{display:none}
+.geobtn{position:absolute;left:10px;bottom:calc(var(--tabs) + env(safe-area-inset-bottom) + 12px);z-index:1001;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--fg,inherit);font-weight:600;box-shadow:var(--shadow)}
+.geo-lbl{font-size:11px;font-weight:700;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap;pointer-events:none}
+.geo-pin{width:26px;height:26px;border-radius:13px;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.geo-on .leaflet-bottom.leaflet-right{bottom:calc(var(--tabs) + 12px)}

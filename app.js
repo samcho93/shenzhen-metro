@@ -472,9 +472,12 @@ function initMap() {
     h('button', { 'aria-label': '확대', onclick: () => zoomBy(1.5) }, '＋'),
     h('button', { 'aria-label': '축소', onclick: () => zoomBy(1 / 1.5) }, '－'),
     h('button', { 'aria-label': '전체', onclick: () => { fitAll(); } }, '⤢'));
+  const geoBtn = h('button', { class: 'geobtn', onclick: () => {
+    if (!window.L || !window.__szGeo) { toast('지도 모듈을 불러오지 못했어요'); return; }
+    const on = window.__szGeo.toggle(vm); geoBtn.textContent = on ? '개략도로' : '실제 지도'; } }, '실제 지도');
   const hint = h('div', { class: 'maphint' }, '두 손가락으로 확대 · 역을 탭하세요');
   setTimeout(() => hint.style.opacity = 0, 3500);
-  vm.append(wrap, leg, ctl, hint);
+  vm.append(wrap, leg, ctl, hint, geoBtn);
   bindMap(wrap);
   mapReady = true;
   fitAll();
@@ -582,6 +585,7 @@ function layoutLabels() {
   }
 }
 function drawRoute(r) {
+  if (window.__szGeo) window.__szGeo.drawRoute(r);
   if (!mapReady) return;
   gRoute.innerHTML = '';
   svg.classList.toggle('has-route', !!r);
@@ -637,7 +641,7 @@ initRoute(); initTime(); initLines();
 const t0 = store.get('tab', 'route'); if (t0 !== 'route' && t0 !== 'map') showTab(t0);
 
 // expose for tests
-window.__sz = { plan, searchStations, trainTimes, fareOf, ST, LN, nameIdx };
+window.__sz = { state, openStation, stLines, posIn, badge, lbEl, plan, searchStations, trainTimes, fareOf, ST, LN, nameIdx };
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
