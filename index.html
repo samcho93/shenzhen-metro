@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>선전 지하철 · 深圳地铁</title>
+<meta name="description" content="선전 지하철 노선도, 최적 경로, 첫차·막차 시간표 (오프라인 PWA)">
+<meta name="theme-color" content="#0b5fa5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="선전지하철">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">M</span><div><b>선전 지하철</b><small>深圳地铁 · <span id="sz-clock">--:--</span> (선전)</small></div></div>
+  <button id="btn-info" class="icon-btn" aria-label="정보">ⓘ</button>
+</header>
+
+<main>
+  <section id="view-route" class="view active"></section>
+  <section id="view-map" class="view"></section>
+  <section id="view-time" class="view"></section>
+  <section id="view-lines" class="view"></section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button data-tab="route" class="on"><i>➜</i><span>경로</span></button>
+  <button data-tab="map"><i>◉</i><span>노선도</span></button>
+  <button data-tab="time"><i>◷</i><span>시간표</span></button>
+  <button data-tab="lines"><i>≡</i><span>노선</span></button>
+</nav>
+
+<div id="sheet" class="sheet" hidden></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
