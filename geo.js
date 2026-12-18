@@ -3,26 +3,30 @@
 'use strict';
 const Z = () => window.__sz;
 const KEY = 'szm:geo2';
-const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const BB = '(22.35,113.70,22.90,114.70)';
-const QUERY = '[out:json][timeout:90];(nwr["station"="subway"]' + BB + ';nwr["railway"="station"]["subway"="yes"]' + BB + ';nwr["public_transport"="station"]["subway"="yes"]' + BB + ';nwr["railway"="station"]["network"~"深圳|Shenzhen"]' + BB + ';nwr["railway"="station"]["operator"~"深圳地铁|Shenzhen Metro"]' + BB + ';);out center tags;';
+const Q1 = '[out:json][timeout:40];(node["station"="subway"]' + BB + ';node["railway"="station"]["subway"="yes"]' + BB + ';);out body;';
+const Q2 = '[out:json][timeout:60];(nwr["railway"="station"]["network"~"深圳|Shenzhen"]' + BB + ';nwr["public_transport"="station"]["subway"="yes"]' + BB + ';nwr["railway"="station"]["operator"~"深圳地铁|Shenzhen Metro"]' + BB + ';);out center tags;';
 const norm = s => (s || '').replace(/[（(].*?[）)]/g, '').replace(/地铁站$|地铁$|站$/g, '').replace(/[\s·\-]/g, '');
 let map, layer, routeLayer, coords = null, wrap, msg, active = false, host;
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 function save(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} }
 
-async function fetchOverpass() {
-  let err;
+async function fetchOverpass(q) {
+  const errs = [];
   for (const u of ENDPOINTS) {
     try {
-      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 100000);
-      const r = await fetch(u, { method: 'POST', body: 'data=' + encodeURIComponent(QUERY), signal: ctl.signal, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-      clearTimeout(t);
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 70000);
+      const r = await fetch(u, { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctl.signal, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+      const txt = await r.text(); clearTimeout(t);
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      return (await r.json()).elements || [];
-    } catch (e) { err = e; }
+      if (txt.trimStart()[0] !== '{') throw new Error('서버 혼잡/오류 응답');
+      const els = JSON.parse(txt).elements || [];
+      if (els.length) return els;
+      throw new Error('빈 응답');
+    } catch (e) { errs.push(new URL(u).host + ': ' + (e.name === 'AbortError' ? '시간초과' : e.message)); }
   }
-  throw err || new Error('network');
+  throw new Error(errs.join(' / '));
 }
 function match(elements) {
   const { ST } = Z();
@@ -52,8 +56,9 @@ function match(elements) {
 async function ensureCoords() {
   const cached = load();
   if (cached && cached.v === Z().ST.length && cached.ok > 200 && cached.miss) return cached;
-  msg.textContent = '역 좌표를 내려받는 중… (최초 1회, 약 10~30초)';
-  const g = match(await fetchOverpass());
+  msg.textContent = '역 좌표를 내려받는 중… (최초 1회, 최대 1~2분)';
+  let els = await fetchOverpass(Q1), g = match(els);
+  if (g.ok < 300) { try { els = els.concat(await fetchOverpass(Q2)); g = match(els); } catch {} }
   if (g.ok < 10) throw new Error(`받은 역 ${g.n}개 중 일치 ${g.ok}개`);
   if (g.ok > 200) save(g);
   return g;

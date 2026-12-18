@@ -157,3 +157,4 @@ tr.me td{background:color-mix(in srgb,var(--brand) 12%,transparent)}
 .geo-on .leaflet-bottom.leaflet-right{bottom:calc(var(--tabs) + 12px)}
 .geobtn{background:#0b5fa5!important;color:#fff!important;border-color:#0b5fa5!important}
 .maphint{bottom:calc(var(--tabs) + env(safe-area-inset-bottom) + 64px)!important}
+.geo-msg{top:58px!important;left:10px!important;right:10px!important;max-height:40vh;overflow:auto}

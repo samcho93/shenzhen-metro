@@ -268,7 +268,7 @@ function openInfo() {
   const m = $('#modal'); m.hidden = false; m.innerHTML = '';
   const box = h('div', { class: 'box' },
     h('h3', {}, '이 앱에 대해'),
-    h('p', { class: 'muted small' }, `앱 v3 (실제 지도 지원) · 데이터 기준일 ${M.version} · 운영 노선 ${LN.length - 1}개(2·8호선 직통 포함, 6호선 지선 별도) · ${ST.length}개 역`),
+    h('p', { class: 'muted small' }, `앱 v4 (실제 지도 지원) · 데이터 기준일 ${M.version} · 운영 노선 ${LN.length - 1}개(2·8호선 직통 포함, 6호선 지선 별도) · ${ST.length}개 역`),
     h('ul', { class: 'small' },
       h('li', {}, '노선·역 순서와 종점 첫차/막차는 深圳本地宝(bendibao) 및 선전시 정부 공개 자료를 정리한 것입니다.'),
       h('li', {}, '역별 첫차/막차, 소요시간, 요금은 종점 시각·평균 구간시간으로 계산한 ', h('b', {}, '추정치'), '입니다. 실제는 휴일·임시 연장운행·반쪽(구간) 막차에 따라 달라집니다.'),
